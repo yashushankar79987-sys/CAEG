@@ -10,6 +10,7 @@ A browser-based 2D CAD drafting application modeled after **Siemens Solid Edge 2
 - **Dimension & Annotation:** Smart Dimension (`D`) for Linear length, Circle/Arc Radius & Diameter, and Angle Between two lines, plus notation Text/Labels (`X`, `Y`, `VP`, `HP`, `a'`, `a`, `b'`, `b`).
 - **Line Styles:** Visible Edge, Projection/Thin, Hidden Dashed, and Center Axis (Dash-Dot).
 - **PathFinder & Properties:** Entity tree, coordinate/length/angle/style editor, Undo/Redo (`Ctrl+Z` / `Ctrl+Y`), SVG/PNG/JSON export, and Light Sheet vs. Blueprint theme.
+- **Mobile Touch Version (`mobile.html`):** Auto-opens on screens `≤ 768px` (or via **📱 Mobile View**). Includes 1-finger drawing/editing, 2-finger pinch-to-zoom & pan, bottom thumb tool strip, slide-up `Draw` / `Modify` / `Snaps & View` / `Inspector` drawers, touch Dynamic Input HUD with `Apply`, and PWA manifest (`manifest.webmanifest`).
 
 ## Run Locally
 ```powershell

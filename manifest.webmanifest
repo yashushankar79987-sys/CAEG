@@ -1,0 +1,8 @@
+{
+  "name": "Solid Edge 2D Drafting Studio",
+  "short_name": "SolidEdge 2D",
+  "start_url": "/mobile.html",
+  "display": "standalone",
+  "background_color": "#0f2942",
+  "theme_color": "#0f2942"
+}

@@ -187,11 +187,18 @@ export function renderCanvas(ctx, width, height, state) {
     // Compact Title Block at bottom-right
     const tbTL = worldToScreen({ x: SHEET_WIDTH - 85, y: 20 }, view);
     const tbBR = worldToScreen({ x: SHEET_WIDTH - 5, y: 5 }, view);
-    ctx.strokeRect(tbTL.x, tbTL.y, tbBR.x - tbTL.x, tbBR.y - tbTL.y);
+    const tbW = tbBR.x - tbTL.x;
+    const tbH = tbBR.y - tbTL.y;
+    ctx.strokeRect(tbTL.x, tbTL.y, tbW, tbH);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(tbTL.x, tbTL.y, tbW, tbH);
+    ctx.clip();
     ctx.fillStyle = pal.projection;
-    ctx.font = `${Math.max(8, Math.min(11, view.zoom * 2.4))}px Segoe UI, sans-serif`;
-    ctx.fillText('SOLID EDGE 2D DRAFTING · 1:1 (mm)', tbTL.x + 6, tbTL.y + (tbBR.y - tbTL.y) * 0.48);
-    ctx.fillText('1st Angle Projection (ISO-E)', tbTL.x + 6, tbTL.y + (tbBR.y - tbTL.y) * 0.82);
+    ctx.font = `${Math.max(5.5, Math.min(11, tbW * 0.042))}px Segoe UI, sans-serif`;
+    ctx.fillText('SOLID EDGE 2D DRAFTING · 1:1 (mm)', tbTL.x + 4, tbTL.y + tbH * 0.48);
+    ctx.fillText('1st Angle Projection (ISO-E)', tbTL.x + 4, tbTL.y + tbH * 0.82);
+    ctx.restore();
   }
 
   // Origin Axes

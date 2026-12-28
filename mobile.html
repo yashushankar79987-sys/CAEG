@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f2942" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Solid Edge 2D Mobile Studio</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2942'/%3E%3Ctext x='16' y='21' font-family='Segoe UI,sans-serif' font-size='14' font-weight='700' fill='%2322c55e' text-anchor='middle'%3ESE%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="mobile.css" />
+</head>
+<body class="theme-light">
+  <div id="mobile-app">
+    <!-- Top Mobile Header -->
+    <header class="m-topbar">
+      <div class="m-brand">
+        <span class="brand-badge">SE</span>
+        <div class="m-brand-text">
+          <strong id="m-active-tool-title">Select</strong>
+          <span id="m-snap-badge">Snap: None</span>
+        </div>
+      </div>
+      <div class="m-top-actions">
+        <button type="button" class="m-icon-btn" id="m-btn-undo" title="Undo">↶</button>
+        <button type="button" class="m-icon-btn" id="m-btn-redo" title="Redo">↷</button>
+        <button type="button" class="m-icon-btn" id="m-btn-fit" title="Fit Sheet">⊡</button>
+        <button type="button" class="m-icon-btn" id="m-btn-theme" title="Toggle Theme">◐</button>
+        <button type="button" class="m-icon-btn accent" id="m-btn-menu" title="Menu & Export">☰</button>
+      </div>
+    </header>
+
+    <!-- Main Touch Canvas Stage -->
+    <main class="m-stage" id="m-stage">
+      <canvas id="m-canvas"></canvas>
+
+      <!-- Floating Prompt Banner -->
+      <div class="m-prompt-pill" id="m-prompt">Tap entity to select, drag endpoints or entities. Pinch to zoom, 2-finger drag to pan.</div>
+
+      <!-- Active Draft / Chain / Copy Subbar -->
+      <div class="m-subbar hidden" id="m-subbar">
+        <span id="m-subbar-text"></span>
+        <label class="m-chk-inline hidden" id="m-copy-wrap">
+          <input type="checkbox" id="m-copy-mode" /> Copy
+        </label>
+        <button type="button" class="m-pill-btn primary hidden" id="m-btn-finish">Finish</button>
+        <button type="button" class="m-pill-btn" id="m-btn-cancel-draft">Cancel</button>
+      </div>
+
+      <!-- Touch Dynamic Input HUD -->
+      <div class="m-hud hidden" id="m-hud">
+        <div class="m-hud-field">
+          <label id="m-hud-l1">L</label>
+          <input type="number" inputmode="decimal" step="any" id="m-hud-i1" />
+          <span id="m-hud-u1">mm</span>
+        </div>
+        <div class="m-hud-field" id="m-hud-f2">
+          <label id="m-hud-l2">∠</label>
+          <input type="number" inputmode="decimal" step="any" id="m-hud-i2" />
+          <span id="m-hud-u2">°</span>
+        </div>
+        <button type="button" class="m-hud-apply" id="m-hud-apply">Apply</button>
+      </div>
+
+      <!-- Label Popover -->
+      <div class="m-label-modal hidden" id="m-label-popover">
+        <div class="m-sheet-head">
+          <strong>Place Text / Label</strong>
+          <button type="button" class="m-close-x" id="m-btn-cancel-label">✕</button>
+        </div>
+        <input type="text" id="m-label-input" placeholder="e.g. a', b', VP, HP, X" />
+        <div class="m-quick-labels">
+          <button type="button" class="m-qlbl">X</button>
+          <button type="button" class="m-qlbl">Y</button>
+          <button type="button" class="m-qlbl">VP</button>
+          <button type="button" class="m-qlbl">HP</button>
+          <button type="button" class="m-qlbl">a'</button>
+          <button type="button" class="m-qlbl">a</button>
+          <button type="button" class="m-qlbl">b'</button>
+          <button type="button" class="m-qlbl">b</button>
+          <button type="button" class="m-qlbl">o'</button>
+          <button type="button" class="m-qlbl">o</button>
+        </div>
+        <button type="button" class="m-btn-full primary" id="m-btn-confirm-label">Place Label</button>
+      </div>
+
+      <!-- Live Coordinates & Selection Badge -->
+      <div class="m-coords-bar">
+        <span id="m-coords">X: 0.0 · Y: 0.0 mm</span>
+        <span id="m-zoom">100%</span>
+        <span id="m-sel">Sel: 0</span>
+      </div>
+    </main>
+
+    <!-- Slide-Up Tool / Inspector Drawer -->
+    <section class="m-drawer hidden" id="m-drawer">
+      <div class="m-drawer-head">
+        <div class="m-drawer-tabs">
+          <button type="button" class="m-dtab active" data-dtab="draw">Draw</button>
+          <button type="button" class="m-dtab" data-dtab="modify">Modify</button>
+          <button type="button" class="m-dtab" data-dtab="snaps">Snaps &amp; View</button>
+          <button type="button" class="m-dtab" data-dtab="inspector">Inspector <span class="m-badge" id="m-entity-count">0</span></button>
+        </div>
+        <button type="button" class="m-close-x" id="m-btn-close-drawer">✕</button>
+      </div>
+
+      <!-- Draw Panel -->
+      <div class="m-drawer-body active" id="dpanel-draw">
+        <div class="m-tool-grid">
+          <button type="button" class="m-grid-btn active" data-tool="select"><span>↖</span>Select</button>
+          <button type="button" class="m-grid-btn" data-tool="line"><span>╱</span>Line</button>
+          <button type="button" class="m-grid-btn" data-tool="rect2p"><span>▭</span>Rect 2-Pt</button>
+          <button type="button" class="m-grid-btn" data-tool="rectcenter"><span>◫</span>Rect Center</button>
+          <button type="button" class="m-grid-btn" data-tool="circle"><span>◯</span>Circle</button>
+          <button type="button" class="m-grid-btn" data-tool="circle3p"><span>◌</span>Circle 3-Pt</button>
+          <button type="button" class="m-grid-btn" data-tool="arc3p"><span>⌒</span>Arc 3-Pt</button>
+          <button type="button" class="m-grid-btn" data-tool="polygon"><span>⬡</span>Polygon</button>
+          <button type="button" class="m-grid-btn" data-tool="point"><span>•</span>Point</button>
+          <button type="button" class="m-grid-btn" data-tool="xyline"><span>―</span>XY Line</button>
+          <button type="button" class="m-grid-btn" data-tool="dimension"><span>↔</span>Smart Dim</button>
+          <button type="button" class="m-grid-btn" data-tool="label"><span>A</span>Text/Label</button>
+        </div>
+        <div class="m-form-row">
+          <label class="m-field-box">
+            <span>Line Style</span>
+            <select id="m-line-style">
+              <option value="visible">Visible Edge (0.6mm)</option>
+              <option value="projection">Projection (0.18mm)</option>
+              <option value="hidden">Hidden Dashed</option>
+              <option value="center">Center Axis</option>
+            </select>
+          </label>
+          <label class="m-field-box">
+            <span>Polygon Sides</span>
+            <input type="number" inputmode="numeric" id="m-poly-sides" value="6" min="3" max="12" />
+          </label>
+        </div>
+        <label class="m-toggle-card">
+          <input type="checkbox" id="m-construction-toggle" />
+          <span>Construction / Projection Mode (thin lines)</span>
+        </label>
+      </div>
+
+      <!-- Modify Panel -->
+      <div class="m-drawer-body" id="dpanel-modify">
+        <div class="m-tool-grid">
+          <button type="button" class="m-grid-btn" data-tool="trim"><span>✂</span>Trim</button>
+          <button type="button" class="m-grid-btn" data-tool="extend"><span>⤢</span>Extend</button>
+          <button type="button" class="m-grid-btn" data-tool="offset"><span>∥</span>Offset</button>
+          <button type="button" class="m-grid-btn" data-tool="fillet"><span>╭</span>Fillet</button>
+          <button type="button" class="m-grid-btn" data-tool="chamfer"><span>⟋</span>Chamfer</button>
+          <button type="button" class="m-grid-btn" data-tool="mirror"><span>⋈</span>Mirror</button>
+          <button type="button" class="m-grid-btn" data-tool="move"><span>✥</span>Move/Copy</button>
+          <button type="button" class="m-grid-btn" data-tool="rotate"><span>↻</span>Rotate</button>
+          <button type="button" class="m-grid-btn danger" id="m-btn-delete-sel"><span>✕</span>Delete Sel</button>
+          <button type="button" class="m-grid-btn danger" id="m-btn-clear-all"><span>⌫</span>Clear Sheet</button>
+        </div>
+        <div class="m-form-row">
+          <label class="m-field-box">
+            <span>Fillet / Chamfer (mm)</span>
+            <input type="number" inputmode="decimal" id="m-fillet-radius" value="10" min="1" max="200" />
+          </label>
+          <label class="m-field-box">
+            <span>Offset Dist (mm)</span>
+            <input type="number" inputmode="decimal" id="m-offset-dist" value="15" min="1" max="500" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Snaps & View Panel -->
+      <div class="m-drawer-body" id="dpanel-snaps">
+        <div class="m-check-grid">
+          <label class="m-chk-card"><input type="checkbox" id="m-snap-endpoint" checked /> Endpoint</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-snap-midpoint" checked /> Midpoint</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-snap-center" checked /> Center</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-snap-intersection" checked /> Intersection</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-snap-ortho" checked /> H/V Guides</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-snap-grid" /> Snap to Grid</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-view-grid" checked /> Show Grid</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-view-sheet" checked /> A4 Sheet</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-view-dims" checked /> Show Dims</label>
+          <label class="m-chk-card"><input type="checkbox" id="m-view-origin" checked /> Origin Axes</label>
+        </div>
+        <div class="m-form-row">
+          <label class="m-field-box">
+            <span>Grid Spacing</span>
+            <select id="m-grid-spacing">
+              <option value="5">5 mm</option>
+              <option value="10" selected>10 mm</option>
+              <option value="20">20 mm</option>
+            </select>
+          </label>
+          <label class="m-field-box">
+            <span>Angle Increment</span>
+            <select id="m-angle-step">
+              <option value="0">Free</option>
+              <option value="15" selected>15°</option>
+              <option value="30">30°</option>
+              <option value="45">45°</option>
+            </select>
+          </label>
+        </div>
+        <div class="m-zoom-row">
+          <button type="button" class="m-pill-btn" id="m-btn-zoom-out">－ Zoom Out</button>
+          <button type="button" class="m-pill-btn" id="m-btn-zoom-fit">⊡ Fit Sheet</button>
+          <button type="button" class="m-pill-btn" id="m-btn-zoom-in">＋ Zoom In</button>
+        </div>
+      </div>
+
+      <!-- Inspector Panel (PathFinder + Properties) -->
+      <div class="m-drawer-body" id="dpanel-inspector">
+        <div class="m-inspector-split">
+          <div>
+            <div class="m-sec-title">PathFinder</div>
+            <div class="m-pf-list" id="m-pathfinder"></div>
+          </div>
+          <div>
+            <div class="m-sec-title">Properties</div>
+            <div class="m-props-pane" id="m-properties"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Thumb Quick-Tool Dock -->
+    <nav class="m-bottom-bar">
+      <div class="m-quick-strip">
+        <button type="button" class="m-qbtn active" data-tool="select"><span>↖</span>Select</button>
+        <button type="button" class="m-qbtn" data-tool="line"><span>╱</span>Line</button>
+        <button type="button" class="m-qbtn" data-tool="rect2p"><span>▭</span>Rect</button>
+        <button type="button" class="m-qbtn" data-tool="circle"><span>◯</span>Circle</button>
+        <button type="button" class="m-qbtn" data-tool="arc3p"><span>⌒</span>Arc</button>
+        <button type="button" class="m-qbtn" data-tool="trim"><span>✂</span>Trim</button>
+        <button type="button" class="m-qbtn" data-tool="fillet"><span>╭</span>Fillet</button>
+        <button type="button" class="m-qbtn" data-tool="dimension"><span>↔</span>Dim</button>
+        <button type="button" class="m-qbtn" data-tool="label"><span>A</span>Text</button>
+        <button type="button" class="m-qbtn" data-tool="pan"><span>✋</span>Pan</button>
+      </div>
+      <button type="button" class="m-all-tools-btn" id="m-btn-all-tools">Tools ▲</button>
+    </nav>
+
+    <!-- File / Export Menu Modal -->
+    <div class="m-menu-backdrop hidden" id="m-menu-modal">
+      <div class="m-menu-card">
+        <div class="m-sheet-head">
+          <strong>Solid Edge Mobile Menu</strong>
+          <button type="button" class="m-close-x" id="m-btn-close-menu">✕</button>
+        </div>
+        <div class="m-menu-list">
+          <button type="button" class="m-menu-item" id="m-menu-new">New Drawing Sheet</button>
+          <button type="button" class="m-menu-item" id="m-menu-save">Save Project (.json)</button>
+          <button type="button" class="m-menu-item" id="m-menu-open">Open Project (.json)</button>
+          <input type="file" id="m-file-input" accept=".json" hidden />
+          <button type="button" class="m-menu-item" id="m-menu-png">Export Image (.png)</button>
+          <button type="button" class="m-menu-item" id="m-menu-svg">Export Vector (.svg)</button>
+          <button type="button" class="m-menu-item" id="m-menu-theme">Toggle Blueprint / Sheet Theme</button>
+          <a class="m-menu-item link" href="index.html?desktop=1">🖥 Switch to Desktop Studio</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="src/mobile.js"></script>
+</body>
+</html>
