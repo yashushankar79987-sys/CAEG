@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solid Edge 2D Drafting Studio</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2942'/%3E%3Ctext x='16' y='21' font-family='Segoe UI,sans-serif' font-size='14' font-weight='700' fill='%2322c55e' text-anchor='middle'%3ESE%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-light">
+  <div id="app">
+    <!-- Quick Access Bar (Solid Edge Top Bar) -->
+    <header class="qat-bar">
+      <div class="qat-left">
+        <div class="app-brand">
+          <span class="brand-badge">SE</span>
+          <span class="brand-title">Solid Edge 2D Drafting Studio</span>
+          <span class="brand-sub">2D CAD Drafting &amp; Sketching Workspace</span>
+        </div>
+        <div class="qat-divider"></div>
+        <div class="qat-actions">
+          <button class="qat-btn" id="btn-new" title="New Drawing Sheet (Ctrl+N)">New</button>
+          <button class="qat-btn" id="btn-undo" title="Undo (Ctrl+Z)">↶ Undo</button>
+          <button class="qat-btn" id="btn-redo" title="Redo (Ctrl+Y)">↷ Redo</button>
+          <button class="qat-btn" id="btn-save-json" title="Save Drawing (.json)">Save</button>
+          <button class="qat-btn" id="btn-load-json" title="Open Drawing (.json)">Open</button>
+          <input type="file" id="file-open-input" accept=".json" hidden />
+          <button class="qat-btn" id="btn-export-png" title="Export Sheet as PNG">Export PNG</button>
+          <button class="qat-btn" id="btn-export-svg" title="Export Sheet as SVG">Export SVG</button>
+        </div>
+      </div>
+      <div class="qat-right">
+        <button class="qat-btn" id="btn-toggle-theme" title="Toggle Blueprint / Drafting Sheet Theme">◐ Sheet Theme</button>
+      </div>
+    </header>
+
+    <!-- Ribbon Tabs & Command Bar -->
+    <section class="ribbon-container">
+      <div class="ribbon-tabs">
+        <button class="ribbon-tab active" data-tab="home">Home</button>
+        <button class="ribbon-tab" data-tab="sketch">IntelliSketch &amp; Grid</button>
+        <button class="ribbon-tab" data-tab="view">Sheet &amp; View</button>
+        <div class="ribbon-hint-inline" id="tool-prompt-bar">
+          <span class="prompt-badge">PromptBar</span>
+          <span id="prompt-text">Select a tool or press L (Line), C (Circle), R (Rectangle), D (Smart Dimension), T (Trim).</span>
+        </div>
+      </div>
+
+      <!-- Home Ribbon -->
+      <div class="ribbon-panel active" id="ribbon-home">
+        <!-- Clipboard / Select -->
+        <div class="ribbon-group">
+          <div class="group-tools">
+            <button class="tool-btn large active" data-tool="select" title="Select / Drag Endpoints (S or Esc)">
+              <span class="tool-icon">↖</span>
+              <span class="tool-label">Select</span>
+            </button>
+            <div class="tool-col">
+              <button class="tool-btn small" id="btn-delete-selected" title="Delete Selected (Del)">✕ Delete</button>
+              <button class="tool-btn small" id="btn-clear-sheet" title="Clear All Entities">⌫ Clear</button>
+            </div>
+          </div>
+          <div class="group-title">Select</div>
+        </div>
+
+        <!-- Draw Group -->
+        <div class="ribbon-group">
+          <div class="group-tools">
+            <button class="tool-btn large" data-tool="line" title="Line Chain with SmartStep Input (L)">
+              <span class="tool-icon">╱</span>
+              <span class="tool-label">Line</span>
+            </button>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="rect2p" title="Rectangle by 2 Points (R)">▭ Rect 2-Pt</button>
+              <button class="tool-btn small" data-tool="rectcenter" title="Rectangle by Center">◫ Rect Center</button>
+            </div>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="circle" title="Circle by Center Point (C)">◯ Circle</button>
+              <button class="tool-btn small" data-tool="circle3p" title="Circle by 3 Points">◌ Circle 3-Pt</button>
+            </div>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="arc3p" title="Arc by 3 Points (A)">⌒ Arc 3-Pt</button>
+              <button class="tool-btn small" data-tool="polygon" title="Regular Polygon (Pentagon, Hexagon...)">⬡ Polygon</button>
+            </div>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="point" title="Reference Point (P)">• Point</button>
+              <button class="tool-btn small" data-tool="xyline" title="Place XY Reference Line (VP/HP)">― XY Line</button>
+            </div>
+          </div>
+          <div class="group-title">Draw</div>
+        </div>
+
+        <!-- Modify Group -->
+        <div class="ribbon-group">
+          <div class="group-tools">
+            <button class="tool-btn large" data-tool="trim" title="Trim segment at intersection (T)">
+              <span class="tool-icon">✂</span>
+              <span class="tool-label">Trim</span>
+            </button>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="extend" title="Extend line to boundary (E)">⤢ Extend</button>
+              <button class="tool-btn small" data-tool="offset" title="Offset parallel entity (O)">∥ Offset</button>
+            </div>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="fillet" title="Fillet Corner (F)">╭ Fillet</button>
+              <button class="tool-btn small" data-tool="chamfer" title="Chamfer Corner">⟋ Chamfer</button>
+            </div>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="mirror" title="Mirror Selected across Line (M)">⋈ Mirror</button>
+              <button class="tool-btn small" data-tool="move" title="Move / Copy Selected (V)">✥ Move/Copy</button>
+            </div>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="rotate" title="Rotate Selected around Pivot">↻ Rotate</button>
+            </div>
+          </div>
+          <div class="group-title">Modify</div>
+        </div>
+
+        <!-- Dimension & Annotation Group -->
+        <div class="ribbon-group">
+          <div class="group-tools">
+            <button class="tool-btn large" data-tool="dimension" title="Smart Dimension: Length, Radius, or Angle (D)">
+              <span class="tool-icon">↔</span>
+              <span class="tool-label">Smart Dim</span>
+            </button>
+            <div class="tool-col">
+              <button class="tool-btn small" data-tool="label" title="Place Notation Label e.g. a', b', VP, HP (X)">A Text/Label</button>
+              <button class="tool-btn small" id="btn-toggle-construction" title="Toggle Construction / Projection Mode (Q)">┄ Construction</button>
+            </div>
+          </div>
+          <div class="group-title">Dimension &amp; Annotate</div>
+        </div>
+
+        <!-- Line Style & Tool Parameters -->
+        <div class="ribbon-group">
+          <div class="group-tools params-bar">
+            <label class="param-item">
+              <span>Line Style</span>
+              <select id="active-line-style">
+                <option value="visible">Visible Edge (0.6mm)</option>
+                <option value="projection">Projection / Thin (0.18mm)</option>
+                <option value="hidden">Hidden Dashed</option>
+                <option value="center">Center / Axis (Dash-Dot)</option>
+              </select>
+            </label>
+            <label class="param-item" id="param-fillet-wrap">
+              <span>Fillet / Chamfer (mm)</span>
+              <input type="number" id="param-fillet-radius" value="10" min="1" max="200" step="1" />
+            </label>
+            <label class="param-item" id="param-offset-wrap">
+              <span>Offset Dist (mm)</span>
+              <input type="number" id="param-offset-dist" value="15" min="1" max="500" step="1" />
+            </label>
+            <label class="param-item" id="param-poly-wrap">
+              <span>Polygon Sides</span>
+              <input type="number" id="param-poly-sides" value="6" min="3" max="12" step="1" />
+            </label>
+          </div>
+          <div class="group-title">Tool Parameters</div>
+        </div>
+      </div>
+
+      <!-- IntelliSketch & Grid Ribbon -->
+      <div class="ribbon-panel" id="ribbon-sketch">
+        <div class="ribbon-group">
+          <div class="group-tools check-grid">
+            <label class="chk-pill"><input type="checkbox" id="snap-endpoint" checked /> Endpoint</label>
+            <label class="chk-pill"><input type="checkbox" id="snap-midpoint" checked /> Midpoint</label>
+            <label class="chk-pill"><input type="checkbox" id="snap-center" checked /> Center</label>
+            <label class="chk-pill"><input type="checkbox" id="snap-intersection" checked /> Intersection</label>
+            <label class="chk-pill"><input type="checkbox" id="snap-ortho" checked /> Horizontal / Vertical Guides</label>
+            <label class="chk-pill"><input type="checkbox" id="snap-grid" /> Snap to Grid</label>
+          </div>
+          <div class="group-title">IntelliSketch Relationships</div>
+        </div>
+
+        <div class="ribbon-group">
+          <div class="group-tools params-bar">
+            <label class="param-item">
+              <span>Grid Spacing (mm)</span>
+              <select id="grid-spacing">
+                <option value="5">5 mm</option>
+                <option value="10" selected>10 mm</option>
+                <option value="20">20 mm</option>
+              </select>
+            </label>
+            <label class="param-item">
+              <span>Angle Increment</span>
+              <select id="angle-snap-step">
+                <option value="0">Free</option>
+                <option value="15" selected>15° (0, 15, 30, 45...)</option>
+                <option value="30">30°</option>
+                <option value="45">45°</option>
+              </select>
+            </label>
+          </div>
+          <div class="group-title">Grid &amp; Angle Guides</div>
+        </div>
+      </div>
+
+      <!-- Sheet & View Ribbon -->
+      <div class="ribbon-panel" id="ribbon-view">
+        <div class="ribbon-group">
+          <div class="group-tools">
+            <button class="tool-btn small" id="btn-zoom-in">＋ Zoom In</button>
+            <button class="tool-btn small" id="btn-zoom-out">－ Zoom Out</button>
+            <button class="tool-btn small" id="btn-zoom-fit">⊡ Fit Sheet</button>
+            <button class="tool-btn small" data-tool="pan">✋ Pan (Space+Drag)</button>
+          </div>
+          <div class="group-title">Navigation</div>
+        </div>
+
+        <div class="ribbon-group">
+          <div class="group-tools check-grid">
+            <label class="chk-pill"><input type="checkbox" id="view-show-grid" checked /> Show Grid</label>
+            <label class="chk-pill"><input type="checkbox" id="view-show-sheet" checked /> A4 Sheet Border</label>
+            <label class="chk-pill"><input type="checkbox" id="view-show-dims" checked /> Show Dimensions</label>
+            <label class="chk-pill"><input type="checkbox" id="view-show-origin" checked /> Origin Axes</label>
+          </div>
+          <div class="group-title">Display</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workbench -->
+    <main class="workbench">
+      <!-- Left Dock: PathFinder + Properties -->
+      <aside class="dock-left">
+        <div class="panel-header">
+          <span>PathFinder</span>
+          <span class="badge-count" id="entity-count">0</span>
+        </div>
+        <div class="pathfinder-list" id="pathfinder-list">
+          <div class="empty-state">No geometry yet. Use Line (L), Circle (C), or Rectangle (R) to start drafting.</div>
+        </div>
+
+        <div class="panel-header border-top">
+          <span>Properties</span>
+        </div>
+        <div class="properties-pane" id="properties-pane">
+          <div class="empty-state">Select any entity to inspect or edit exact coordinates and style.</div>
+        </div>
+      </aside>
+
+      <!-- Center: CAD Drafting Canvas -->
+      <section class="canvas-stage" id="canvas-stage">
+        <canvas id="cad-canvas"></canvas>
+
+        <!-- Solid Edge Dynamic Input HUD (Floating next to cursor when active) -->
+        <div id="dynamic-input-hud" class="dynamic-hud hidden">
+          <div class="hud-field">
+            <label id="hud-label-1">L</label>
+            <input type="text" id="hud-input-1" autocomplete="off" />
+            <span id="hud-unit-1">mm</span>
+          </div>
+          <div class="hud-field" id="hud-field-2">
+            <label id="hud-label-2">∠</label>
+            <input type="text" id="hud-input-2" autocomplete="off" />
+            <span id="hud-unit-2">°</span>
+          </div>
+          <div class="hud-tip">Tab: switch · Enter: lock</div>
+        </div>
+
+        <!-- Inline Text Label Prompt -->
+        <div id="label-popover" class="label-popover hidden">
+          <input type="text" id="label-text-input" placeholder="e.g. a', b', VP, HP, X" />
+          <div class="quick-labels">
+            <button type="button" class="q-lbl">X</button>
+            <button type="button" class="q-lbl">Y</button>
+            <button type="button" class="q-lbl">VP</button>
+            <button type="button" class="q-lbl">HP</button>
+            <button type="button" class="q-lbl">a'</button>
+            <button type="button" class="q-lbl">a</button>
+            <button type="button" class="q-lbl">b'</button>
+            <button type="button" class="q-lbl">b</button>
+            <button type="button" class="q-lbl">o'</button>
+            <button type="button" class="q-lbl">o</button>
+          </div>
+          <div class="popover-actions">
+            <button type="button" id="btn-confirm-label" class="btn-primary-sm">Place</button>
+            <button type="button" id="btn-cancel-label" class="btn-ghost-sm">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Copy/Move Mode Floating Option -->
+        <div id="tool-subbar" class="tool-subbar hidden">
+          <span id="tool-subbar-text"></span>
+          <label class="chk-pill compact hidden" id="subbar-copy-wrap">
+            <input type="checkbox" id="subbar-copy-mode" /> Keep Original (Copy)
+          </label>
+          <button type="button" id="subbar-finish-btn" class="btn-primary-sm hidden">Finish</button>
+        </div>
+
+        <!-- Quick Coordinates & Zoom Overlay -->
+        <div class="canvas-corner-info">
+          <span id="cursor-coords">X: 0.0 mm · Y: 0.0 mm</span>
+          <span id="zoom-readout">100%</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <div class="status-left">
+        <span id="status-tool">Tool: Select</span>
+        <span class="sep">|</span>
+        <span id="status-snap">Snap: None</span>
+        <span class="sep">|</span>
+        <span id="status-selection">Selected: 0</span>
+      </div>
+      <div class="status-right">
+        <span>Units: mm / deg</span>
+        <span class="sep">|</span>
+        <span>Shortcuts: L Line · R Rect · C Circle · A Arc · D Dim · T Trim · E Extend · F Fillet · M Mirror · Esc Cancel</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
