@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Solid Edge 2D Drafting Studio</title>
+  <title>CAEG</title>
   <script>
     if (window.innerWidth <= 768 && !location.search.includes('desktop=1')) {
       location.replace('mobile.html');
     }
   </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2942'/%3E%3Ctext x='16' y='21' font-family='Segoe UI,sans-serif' font-size='14' font-weight='700' fill='%2322c55e' text-anchor='middle'%3ESE%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f2942'/%3E%3Ctext x='16' y='20' font-family='Segoe UI,sans-serif' font-size='10' font-weight='700' fill='%2322c55e' text-anchor='middle'%3ECAEG%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="theme-light">
   <div id="app">
-    <!-- Quick Access Bar (Solid Edge Top Bar) -->
+    <!-- Quick Access Bar (CAEG Top Bar) -->
     <header class="qat-bar">
       <div class="qat-left">
         <div class="app-brand">
-          <span class="brand-badge">SE</span>
-          <span class="brand-title">Solid Edge 2D Drafting Studio</span>
+          <span class="brand-badge">CAEG</span>
+          <span class="brand-title">CAEG</span>
           <span class="brand-sub">2D CAD Drafting &amp; Sketching Workspace</span>
         </div>
         <div class="qat-divider"></div>
@@ -252,7 +252,7 @@
       <section class="canvas-stage" id="canvas-stage">
         <canvas id="cad-canvas"></canvas>
 
-        <!-- Solid Edge Dynamic Input HUD (Floating next to cursor when active) -->
+        <!-- CAEG Dynamic Input HUD (Floating next to cursor when active) -->
         <div id="dynamic-input-hud" class="dynamic-hud hidden">
           <div class="hud-field">
             <label id="hud-label-1">L</label>

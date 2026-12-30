@@ -1,6 +1,6 @@
 {
-  "name": "Solid Edge 2D Drafting Studio",
-  "short_name": "SolidEdge 2D",
+  "name": "CAEG",
+  "short_name": "CAEG",
   "start_url": "/mobile.html",
   "display": "standalone",
   "background_color": "#0f2942",

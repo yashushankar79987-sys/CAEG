@@ -13,9 +13,9 @@
   --accent: #0f62fe;
   --accent-hover: #0353e9;
   --accent-soft: #e8f1ff;
-  --se-green: #16a34a;
-  --se-amber: #d97706;
-  --se-red: #dc2626;
+  --caeg-green: #16a34a;
+  --caeg-amber: #d97706;
+  --caeg-red: #dc2626;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.14);
 }
@@ -87,12 +87,14 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
+  width: auto;
+  min-width: 28px;
   height: 22px;
+  padding: 0 6px;
   border-radius: 4px;
   background: linear-gradient(135deg, #22c55e, #0284c7);
   font-weight: 700;
-  font-size: 11px;
+  font-size: 10px;
   color: #fff;
 }
 
@@ -465,7 +467,7 @@ html, body {
 }
 
 .pf-del:hover {
-  color: var(--se-red);
+  color: var(--caeg-red);
 }
 
 .properties-pane {
@@ -741,12 +743,12 @@ html, body {
 }
 
 .grade-result.pass {
-  border-color: var(--se-green);
+  border-color: var(--caeg-green);
   background: rgba(22, 163, 74, 0.08);
 }
 
 .grade-result.fail {
-  border-color: var(--se-amber);
+  border-color: var(--caeg-amber);
   background: rgba(217, 119, 6, 0.08);
 }
 

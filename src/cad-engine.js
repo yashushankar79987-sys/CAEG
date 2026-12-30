@@ -19,7 +19,7 @@ import {
 } from './geometry.js';
 import { exportEntitiesToSVG, renderCanvas, screenToWorld, SHEET_HEIGHT, SHEET_WIDTH } from './renderer.js';
 
-export const STORAGE_KEY = 'solid_edge_drafting_state_v1';
+export const STORAGE_KEY = 'caeg_drafting_state_v1';
 
 export const TOOL_PROMPTS = {
   select: 'Select: Tap/click entity, drag line endpoints or entities.',
@@ -1059,7 +1059,7 @@ export function createCadController(hooks) {
     const blob = new Blob([JSON.stringify({ entities: state.entities }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'solid-edge-drafting.json';
+    a.download = 'caeg-drafting.json';
     a.click();
   }
 
@@ -1087,14 +1087,14 @@ export function createCadController(hooks) {
     const blob = new Blob([svg], { type: 'image/svg+xml' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'solid-edge-drawing.svg';
+    a.download = 'caeg-drawing.svg';
     a.click();
   }
 
   function exportPNG() {
     const a = document.createElement('a');
     a.href = canvas.toDataURL('image/png');
-    a.download = 'solid-edge-drawing.png';
+    a.download = 'caeg-drawing.png';
     a.click();
   }
 

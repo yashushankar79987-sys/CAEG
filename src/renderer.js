@@ -196,7 +196,7 @@ export function renderCanvas(ctx, width, height, state) {
     ctx.clip();
     ctx.fillStyle = pal.projection;
     ctx.font = `${Math.max(5.5, Math.min(11, tbW * 0.042))}px Segoe UI, sans-serif`;
-    ctx.fillText('SOLID EDGE 2D DRAFTING · 1:1 (mm)', tbTL.x + 4, tbTL.y + tbH * 0.48);
+    ctx.fillText('CAEG 2D DRAFTING · 1:1 (mm)', tbTL.x + 4, tbTL.y + tbH * 0.48);
     ctx.fillText('1st Angle Projection (ISO-E)', tbTL.x + 4, tbTL.y + tbH * 0.82);
     ctx.restore();
   }

@@ -7,7 +7,7 @@
   --border: #cbd5e1;
   --accent: #0f62fe;
   --accent-soft: #e8f1ff;
-  --se-red: #dc2626;
+  --caeg-red: #dc2626;
 }
 
 body.theme-blueprint {
@@ -73,12 +73,14 @@ html, body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
+  width: auto;
+  min-width: 34px;
   height: 28px;
+  padding: 0 6px;
   border-radius: 6px;
   background: linear-gradient(135deg, #22c55e, #0284c7);
   font-weight: 700;
-  font-size: 12px;
+  font-size: 11px;
   color: #fff;
   flex-shrink: 0;
 }
@@ -501,7 +503,7 @@ html, body {
 }
 
 .m-grid-btn.danger {
-  color: var(--se-red);
+  color: var(--caeg-red);
 }
 
 .m-form-row {
@@ -616,7 +618,7 @@ html, body {
 .pf-del {
   background: transparent;
   border: none;
-  color: var(--se-red);
+  color: var(--caeg-red);
   font-size: 14px;
   padding: 2px 6px;
 }
